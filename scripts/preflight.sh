@@ -5,6 +5,7 @@ ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 export QEMU_LAB_DIR="$ROOT"
 . "$SCRIPT_DIR/lib/common.sh"
 . "$SCRIPT_DIR/lib/config.sh"
+. "$SCRIPT_DIR/lib/platform.sh"
 
 stage="${1:-all}"
 qemu_load_config
@@ -19,52 +20,25 @@ case "$HOST_UBUNTU_VERSION" in
 	*) qemu_warn "untested Ubuntu host version: $HOST_UBUNTU_VERSION" ;;
 esac
 
-qemu_target_system() {
-	case "$TARGET_ARCH" in
-		x86_64) printf '%s\n' qemu-system-x86_64 ;;
-		arm64) printf '%s\n' qemu-system-aarch64 ;;
-	esac
-}
-
-qemu_target_cross_cc() {
-	[ "$HOST_ARCH" != "$TARGET_ARCH" ] || return 0
-	case "$TARGET_ARCH" in
-		x86_64) printf '%s\n' x86_64-linux-gnu-gcc ;;
-		arm64) printf '%s\n' aarch64-linux-gnu-gcc ;;
-	esac
-}
-
-qemu_target_user() {
-	[ "$HOST_ARCH" != "$TARGET_ARCH" ] || return 0
-	case "$TARGET_ARCH" in
-		x86_64)
-			command -v qemu-x86_64-static || command -v qemu-x86_64
-			;;
-		arm64)
-			command -v qemu-aarch64-static || command -v qemu-aarch64
-			;;
-	esac
-}
-
 case "$stage" in
 	download)
 		qemu_need_cmd curl
 		;;
 	kernel)
-		for command in make gcc bc bison flex; do qemu_need_cmd "$command"; done
-		cross_cc="$(qemu_target_cross_cc || true)"
+		for command in make gcc bc bison flex file readelf; do qemu_need_cmd "$command"; done
+		cross_cc="$(qemu_cross_cc || true)"
 		[ -z "$cross_cc" ] || qemu_need_cmd "$cross_cc"
 		;;
 	rootfs)
-		for command in sudo chroot mount umount qemu-img sfdisk mkfs.ext4; do
+		for command in sudo chroot mount umount qemu-img sfdisk mkfs.ext4 file ssh-keygen; do
 			qemu_need_cmd "$command"
 		done
 		if [ "$HOST_ARCH" != "$TARGET_ARCH" ]; then
-			qemu_target_user >/dev/null || qemu_die "missing qemu user emulator for $TARGET_ARCH"
+			qemu_user_binary >/dev/null || qemu_die "missing static qemu user emulator for $TARGET_ARCH"
 		fi
 		;;
 	run|debug)
-		qemu_need_cmd "$(qemu_target_system)"
+		qemu_need_cmd "$(qemu_system_binary)"
 		qemu_need_cmd qemu-img
 		qemu_need_cmd ssh
 		[ "$stage" != debug ] || qemu_need_cmd gdb

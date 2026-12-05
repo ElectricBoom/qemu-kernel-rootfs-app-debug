@@ -1,0 +1,10 @@
+QEMU_SYSTEM_BINARY := qemu-system-aarch64
+QEMU_USER_CANDIDATES := qemu-aarch64-static qemu-aarch64
+QEMU_KERNEL_ARCH := arm64
+QEMU_KERNEL_DEFCONFIG := defconfig
+QEMU_KERNEL_IMAGE := arch/arm64/boot/Image
+QEMU_MACHINE := virt
+QEMU_CROSS_PREFIX := aarch64-linux-gnu-
+QEMU_UBUNTU_ARCH := arm64
+QEMU_SYSTEM_PACKAGE := qemu-system-arm
+QEMU_CROSS_PACKAGE := gcc-aarch64-linux-gnu

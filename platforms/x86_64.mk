@@ -1,0 +1,10 @@
+QEMU_SYSTEM_BINARY := qemu-system-x86_64
+QEMU_USER_CANDIDATES := qemu-x86_64-static qemu-x86_64
+QEMU_KERNEL_ARCH := x86
+QEMU_KERNEL_DEFCONFIG := x86_64_defconfig
+QEMU_KERNEL_IMAGE := arch/x86/boot/bzImage
+QEMU_MACHINE := q35
+QEMU_CROSS_PREFIX := x86_64-linux-gnu-
+QEMU_UBUNTU_ARCH := amd64
+QEMU_SYSTEM_PACKAGE := qemu-system-x86
+QEMU_CROSS_PACKAGE := gcc-x86-64-linux-gnu

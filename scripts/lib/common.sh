@@ -42,7 +42,7 @@ qemu_safe_output_path() {
 	local path
 	path="$(realpath -m -- "$2")"
 	case "$path" in
-		"$root"/*) printf '%s\n' "$path" ;;
+		"$root"|"$root"/*) printf '%s\n' "$path" ;;
 		*) qemu_die "unsafe output path: $path" ;;
 	esac
 }

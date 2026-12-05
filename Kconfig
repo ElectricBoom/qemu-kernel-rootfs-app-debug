@@ -82,6 +82,12 @@ config QEMU_UBUNTU_RELEASE
 	default "24.04" if QEMU_UBUNTU_24_04_5
 	default "26.04" if QEMU_UBUNTU_26_04_1
 
+config QEMU_UBUNTU_CODENAME
+	string
+	default "jammy" if QEMU_UBUNTU_22_04_5
+	default "noble" if QEMU_UBUNTU_24_04_5
+	default "resolute" if QEMU_UBUNTU_26_04_1
+
 endmenu
 
 menu "Build behavior"
@@ -131,6 +137,10 @@ config QEMU_ROOTFS_USER_SUDO
 config QEMU_ROOTFS_USER_NOPASSWD_SUDO
 	bool "Allow passwordless sudo inside the development guest"
 	default n
+
+config QEMU_ROOTFS_SSH_PUBKEY_FILE
+	string "Optional SSH public key installed for the initial guest user"
+	default ""
 
 config QEMU_ROOTFS_APT_MIRROR
 	string "APT mirror URL (empty = official archive for target architecture)"

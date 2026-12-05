@@ -67,6 +67,7 @@ rootfs:
 	@$(QEMU_LAB_DIR)/scripts/build-rootfs.sh
 
 image: rootfs
+	@$(QEMU_LAB_DIR)/scripts/preflight.sh rootfs
 	@$(QEMU_LAB_DIR)/scripts/build-image.sh
 
 run: all
@@ -80,7 +81,7 @@ gdb:
 	@$(QEMU_LAB_DIR)/scripts/attach-gdb.sh
 
 stop:
-	@$(QEMU_LAB_DIR)/scripts/stop-vm.sh
+	@$(QEMU_LAB_DIR)/scripts/stop-vm.sh $(if $(FORCE),--force,)
 
 reset: stop
 	@$(QEMU_LAB_DIR)/scripts/reset-vm.sh

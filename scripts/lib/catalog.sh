@@ -3,8 +3,8 @@
 
 qemu_ubuntu_entry() {
 	local version="$1" arch="$2"
-	local v r amd64 arm64
-	while IFS='|' read -r v r amd64 arm64; do
+	local v r codename amd64 arm64
+	while IFS='|' read -r v r codename amd64 arm64; do
 		[[ "$v" =~ ^#.*$ || -z "$v" ]] && continue
 		[ "$v" = "$version" ] || continue
 		UBUNTU_CATALOG_RELEASE="$r"

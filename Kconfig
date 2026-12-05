@@ -1,0 +1,216 @@
+mainmenu "QEMU Lab Configuration"
+
+menu "Target"
+
+choice
+	prompt "Target architecture"
+	default QEMU_TARGET_X86_64
+	help
+	  Architecture of the guest system, rootfs and kernel.
+
+config QEMU_TARGET_X86_64
+	bool "x86_64"
+
+config QEMU_TARGET_ARM64
+	bool "ARM64"
+
+endchoice
+
+config QEMU_TARGET_ARCH
+	string
+	default "x86_64" if QEMU_TARGET_X86_64
+	default "arm64" if QEMU_TARGET_ARM64
+
+config QEMU_UBUNTU_ARCH
+	string
+	default "amd64" if QEMU_TARGET_X86_64
+	default "arm64" if QEMU_TARGET_ARM64
+
+choice
+	prompt "Linux kernel version"
+	default QEMU_KERNEL_6_12_120
+
+config QEMU_KERNEL_5_10_276
+	bool "5.10.276 LTS"
+config QEMU_KERNEL_5_15_227
+	bool "5.15.227 LTS"
+config QEMU_KERNEL_6_6_163
+	bool "6.6.163 LTS"
+config QEMU_KERNEL_6_12_120
+	bool "6.12.120 LTS"
+config QEMU_KERNEL_7_3_7
+	bool "7.3.7 stable"
+
+endchoice
+
+config QEMU_KERNEL_VERSION
+	string
+	default "5.10.276" if QEMU_KERNEL_5_10_276
+	default "5.15.227" if QEMU_KERNEL_5_15_227
+	default "6.6.163" if QEMU_KERNEL_6_6_163
+	default "6.12.120" if QEMU_KERNEL_6_12_120
+	default "7.3.7" if QEMU_KERNEL_7_3_7
+
+config QEMU_KERNEL_MAJOR_DIR
+	string
+	default "v5.x" if QEMU_KERNEL_5_10_276 || QEMU_KERNEL_5_15_227
+	default "v6.x" if QEMU_KERNEL_6_6_163 || QEMU_KERNEL_6_12_120
+	default "v7.x" if QEMU_KERNEL_7_3_7
+
+choice
+	prompt "Ubuntu Base version"
+	default QEMU_UBUNTU_26_04_1
+
+config QEMU_UBUNTU_22_04_5
+	bool "22.04.5 LTS"
+config QEMU_UBUNTU_24_04_5
+	bool "24.04.5 LTS"
+config QEMU_UBUNTU_26_04_1
+	bool "26.04.1 LTS"
+
+endchoice
+
+config QEMU_UBUNTU_VERSION
+	string
+	default "22.04.5" if QEMU_UBUNTU_22_04_5
+	default "24.04.5" if QEMU_UBUNTU_24_04_5
+	default "26.04.1" if QEMU_UBUNTU_26_04_1
+
+config QEMU_UBUNTU_RELEASE
+	string
+	default "22.04" if QEMU_UBUNTU_22_04_5
+	default "24.04" if QEMU_UBUNTU_24_04_5
+	default "26.04" if QEMU_UBUNTU_26_04_1
+
+endmenu
+
+menu "Build behavior"
+
+config QEMU_CLEAN_KERNEL
+	bool "Delete kernel source/build directories before every build"
+	default n
+
+config QEMU_CLEAN_ROOTFS
+	bool "Delete rootfs work directory before every build"
+	default n
+
+config QEMU_BUILD_JOBS
+	int "Parallel build jobs (0 = host CPU count)"
+	default 0
+	range 0 256
+
+config QEMU_KERNEL_EXTRA_FRAGMENT
+	string "Optional additional kernel Kconfig fragment"
+	default ""
+
+endmenu
+
+menu "Rootfs customization"
+
+config QEMU_ROOTFS_HOSTNAME
+	string "Guest hostname"
+	default "qemu-dev"
+
+config QEMU_ROOTFS_USERNAME
+	string "Initial guest username"
+	default "dev"
+
+config QEMU_ROOTFS_PASSWORD
+	string "Initial guest password (local development configuration)"
+	default "dev"
+
+config QEMU_ROOTFS_UID
+	int "Initial guest UID"
+	default 1000
+	range 1000 60000
+
+config QEMU_ROOTFS_USER_SUDO
+	bool "Add initial user to sudo group"
+	default y
+
+config QEMU_ROOTFS_USER_NOPASSWD_SUDO
+	bool "Allow passwordless sudo inside the development guest"
+	default n
+
+config QEMU_ROOTFS_APT_MIRROR
+	string "APT mirror URL (empty = official archive for target architecture)"
+	default ""
+
+config QEMU_ROOTFS_TIMEZONE
+	string "Guest timezone"
+	default "Asia/Shanghai"
+
+config QEMU_ROOTFS_LOCALE
+	string "Guest default locale"
+	default "en_US.UTF-8"
+
+config QEMU_ROOTFS_APT_UPGRADE
+	bool "Run apt-get upgrade while building rootfs"
+	default y
+
+config QEMU_ROOTFS_IMAGE_SIZE
+	string "Raw rootfs disk size"
+	default "16G"
+
+config QEMU_ROOTFS_EXTRA_PACKAGES_FILE
+	string "Optional newline-separated extra APT packages file"
+	default ""
+
+config QEMU_ROOTFS_OVERLAYS_FILE
+	string "Optional ordered overlay directory list"
+	default ""
+
+config QEMU_ROOTFS_HOOK
+	string "Optional user script executed inside rootfs chroot"
+	default ""
+
+endmenu
+
+menu "Virtual machine"
+
+choice
+	prompt "QEMU acceleration"
+	default QEMU_VM_ACCEL_AUTO
+
+config QEMU_VM_ACCEL_AUTO
+	bool "Automatic (KVM for matching host/target, otherwise TCG)"
+config QEMU_VM_ACCEL_KVM
+	bool "Require KVM"
+config QEMU_VM_ACCEL_TCG
+	bool "Require TCG"
+
+endchoice
+
+config QEMU_VM_MEMORY_MB
+	int "Guest memory in MiB"
+	default 4096
+	range 1024 262144
+
+config QEMU_VM_SMP
+	int "Guest virtual CPUs"
+	default 4
+	range 1 128
+
+config QEMU_VM_SSH_PORT
+	int "Host TCP port forwarded to guest SSH"
+	default 10022
+	range 1024 65535
+
+config QEMU_VM_GDB_PORT
+	int "Host loopback GDB stub port"
+	default 1234
+	range 1024 65535
+
+config QEMU_VM_WAIT_GDB
+	bool "Freeze CPUs at startup until GDB continues"
+	default n
+
+config QEMU_VM_SHARES_FILE
+	string "Optional guest 9P share list"
+	default ""
+
+config QEMU_VM_GUEST_HOOKS_FILE
+	string "Optional guest startup hook list"
+	default ""
+
+endmenu

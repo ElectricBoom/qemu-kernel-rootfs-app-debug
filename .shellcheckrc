@@ -1,0 +1,2 @@
+# Libraries use dynamically computed source paths.
+disable=SC1090,SC1091

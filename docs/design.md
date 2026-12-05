@@ -1,0 +1,64 @@
+# QEMU Lab 设计
+
+## 1. 分层
+
+```text
+Kconfig        用户配置和受支持组合
+Makefile       阶段依赖和命令入口
+catalog        固定版本、URL、SHA256
+scripts/lib    日志、配置、路径、安全、挂载等公共能力
+scripts/*      单一动作
+output/stamps  增量构建和输入指纹（随实现加入）
+```
+
+QEMU Lab 不理解挂载目录或用户脚本中的业务内容。
+
+## 2. Host 与 Target
+
+- Host OS 从 `/etc/os-release` 获取。
+- Host Arch 从 `uname -m` 获取。
+- Target Arch、Kernel、Ubuntu Base 由 Kconfig 选择。
+- Host 与 Target 相同时使用原生 chroot/编译，并在 KVM 可用时加速。
+- Host 与 Target 不同时使用 qemu-user/binfmt 进行 chroot，使用交叉工具链构建内核，并以 TCG 运行 Guest。
+- qemu-system 由 Target 决定，qemu-user 和交叉工具链由 Host/Target 差异决定。
+
+## 3. 构建阶段
+
+```text
+preflight
+  -> download + cache verification
+  -> rootfs extract
+  -> chroot setup + packages + user + optional hook
+  -> permission fixup + cleanup
+  -> image
+  -> kernel defconfig + fragments + build
+  -> VM run + optional shares/hooks
+  -> optional GDB
+```
+
+每个阶段先检查基础依赖，再检查该阶段和目标架构的特化依赖。缺失依赖在下载或耗时构建开始前报告。
+
+## 4. rootfs 生命周期
+
+chroot 使用统一资源上下文，登记本次成功创建的 proc/sysfs/dev/devpts/run 等挂载，并在 EXIT/HUP/INT/TERM 路径逆序清理。异构目标在进入后先执行最小命令验证 qemu-user，再执行 APT。
+
+初始用户在 chroot 内以 root 创建，用户名、明文密码、UID 和 sudo 权限来自本地 `.config`。不默认设置 root 密码。用户 rootfs hook 以 root 在 chroot 内执行，是显式信任的代码。
+
+## 5. 产物策略
+
+- `dl/`：持久下载缓存，普通 clean 不删除。
+- `output/`：可重建的 rootfs、内核、镜像和运行状态。
+- base qcow2 保持只读；VM 使用工作 overlay。
+- 镜像先写临时文件再发布；运行中的 VM 不得覆盖其镜像。
+- 每次构建保存配置、下载哈希和 APT 包清单。
+
+## 6. 可重复性边界
+
+Ubuntu Base 和 Linux 源码使用固定版本及 SHA256，因此下载内容可验证、缓存可复用。APT 包默认来自当前仓库，版本会随时间变化；项目承诺流程可重复，不承诺 bit-for-bit 镜像一致。每次构建记录包清单，后续需要严格复现时可引入 snapshot 仓库。
+
+## 7. 验证
+
+- 离线自测：语法、catalog、哈希格式、路径安全和配置生成。
+- 默认真实路径：x86_64 Host + x86_64 Guest。
+- 后续矩阵：其他内核/Ubuntu、x86_64 ↔ ARM64 异构 chroot 和 TCG。
+- 用户脚本、共享目录和 GDB 必须分别记录验证结果。

@@ -1,0 +1,8 @@
+/.config
+/.config.old
+/output/
+/dl/
+/configs/savedefconfig
+*.log
+*.sock
+*.pid

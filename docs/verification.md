@@ -2,13 +2,19 @@
 
 ## 2026-12-05 默认 x86_64 路径
 
+验证基线：`e5af0d2 feat: build and boot configurable Ubuntu QEMU environment`。
+
+该提交包含上述功能代码；之后的纯文档交接提交不改变此运行基线。换电脑、换内核/Ubuntu 版本或修改功能代码后，需要重新执行相关测试。
+
 环境：
 
 - Host：Ubuntu 26.04 resolute，x86_64
+- QEMU：10.2.1，KVM
+- GDB：17.1
+- Host GCC：15.2.0
 - Target：x86_64
 - Kernel：6.12.120
 - Ubuntu Base：26.04.1 amd64
-- QEMU：10.2.1，KVM
 
 ### 构建与下载
 

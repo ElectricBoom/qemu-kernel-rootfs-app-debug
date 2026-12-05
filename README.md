@@ -15,12 +15,32 @@ QEMU Lab 是一个独立、通用的 Ubuntu + QEMU 内核/跨架构开发环境�
 
 当前首先验证 x86_64 Host + x86_64 Guest；其他组合通过相同 catalog 和阶段实现，验证状态见 `STATUS.md`。
 
-## 基本使用
+## 新电脑快速开始
 
 ```bash
+git clone git@github.com:ElectricBoom/qemu-kernel-rootfs-app-debug.git
+cd qemu-kernel-rootfs-app-debug
+make host-deps
 make defconfig
 make menuconfig
 make doctor
+make run
+```
+
+已有工作区不要使用 defconfig 覆盖已有 `.config`；先执行 `make print-config`。完整恢复和同步说明见 `docs/onboarding.md`。
+
+## 基本使用
+
+```bash
+make defconfig      # 仅在需要恢复默认配置时执行
+make menuconfig
+make doctor
+make run            # 构建所有必需组件并启动 QEMU
+```
+
+也可以分阶段执行：
+
+```bash
 make download
 make kernel
 make rootfs
@@ -72,4 +92,13 @@ output/            rootfs、内核、镜像、日志，全部不进入 Git
 - 不支持把 sudo 密码放入配置、脚本或日志。
 - 不在开发过程中自动配置宿主机 NOPASSWD。
 
-详见 `docs/design.md` 和 `AGENTS.md`。
+## 文档与协作
+
+- `AGENTS.md`：Agent 工作规则、约束和 Git 同步策略
+- `STATUS.md`：当前已验证基线和按优先级排列的后续任务
+- `WORKLOG.md`：每次工作的历史和遗留问题
+- `docs/design.md`：架构与长期维护约束
+- `docs/onboarding.md`：新电脑、新会话和环境恢复流程
+- `docs/verification.md`：实际验证结果及未验证范围
+
+远程 `origin` 由维护者管理。Agent 默认只做本地提交，不自行推送。

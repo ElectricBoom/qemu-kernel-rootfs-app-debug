@@ -2,6 +2,46 @@
 
 最新记录放在顶部。
 
+## 2026-12-05 — 跨电脑与跨 Agent 会话交接准备
+
+### Goal
+
+让另一台电脑上的全新 Agent 会话能够仅通过 Git 仓库理解项目边界、当前已验证基线、环境恢复方式和后续任务，而不依赖本次聊天上下文。
+
+### Changes
+
+- 重写 `AGENTS.md` 的会话启动、远程同步、路径可移植性和完成检查规则。
+- 项目根目录改为从 Makefile/脚本位置推导，不再绑定 `/home/carl/code/kernel/qemu`。
+- 记录 `origin` 已由用户配置；Agent 可在工作区干净时 fast-forward pull，但默认仍不 push。
+- 更新 `STATUS.md`，将后续工作分为 P0 扩展补验、P1/P2 双向异构、P3 版本矩阵、P4 工程质量和 P5 子仓集成。
+- 明确 VM 进程、QMP、overlay、密钥、`.config`、`dl/` 和 `output/` 不跨电脑同步。
+- 在 `README.md` 增加远程 clone 和新电脑快速开始。
+- 新增 `docs/onboarding.md`，覆盖依赖、配置、构建、SSH/GDB、重置、缓存和失败现场保存。
+- 在 `docs/design.md` 补充配置作用域、扩展接口、版本维护和运行状态边界。
+- 在 `docs/verification.md` 将实际验证绑定到功能基线 `e5af0d2`。
+
+### Current Baseline
+
+- `e5af0d2`：默认 x86_64 QEMU 环境功能实现及端到端验证。
+- `3faa71d`：Kconfig/Makefile/catalog 和固定下载器。
+- 当前记录时本机 Guest 正常运行；该运行状态不属于其他电脑，新环境需要重新执行 doctor/run。
+
+### Verification
+
+- 本轮只修改文档和协作规则，没有修改功能脚本。
+- 执行 `make selftest`、`make shellcheck`、Markdown 链接和 Git whitespace 检查。
+
+### Next
+
+1. P0：实际验证 rootfs hook、overlay 和额外 APT 包。
+2. P1：验证 x86_64 Host -> ARM64 Guest。
+3. 有 ARM64 宿主机时再验证 ARM64 Host -> x86_64 Guest。
+4. 按版本矩阵逐步补验，稳定后再作为子仓接入其他项目。
+
+### Related Commits
+
+交接文档提交号以本地 `git log` 为准；是否推送由用户决定。
+
 ## 2026-12-05 — 默认 Ubuntu/QEMU 调试环境端到端打通
 
 ### Changes
